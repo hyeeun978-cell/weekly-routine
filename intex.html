@@ -4,428 +4,634 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>위클리 루틴</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    * { box-sizing: border-box; font-family: 'Noto Sans KR', sans-serif; }
-    body { margin: 0; background: #f7f4ee; color: #1e1d1a; }
-    .confetti { position: fixed; top: -14px; z-index: 90; pointer-events: none; border-radius: 2px; animation: fall var(--d, 2.2s) linear forwards; }
-    @keyframes fall { to { transform: translate3d(var(--x, 0px), 102vh, 0) rotate(540deg); opacity: 0; } }
-    .backdrop { position: fixed; inset: 0; background: rgba(24,22,18,.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --ink: #231f20;
+      --muted: #6e6663;
+      --line: #eadfd5;
+      --accent: #e86a24;
+      --accent-soft: #fff0e6;
+      --ok: #1f8a5b;
+      --ok-soft: #e7f6ef;
+      --warn: #c44536;
+      --warn-soft: #fdeceb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 12px; }
+    button:hover { background: #f7f2ec; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    button.primary:hover { filter: brightness(0.96); }
+    button.danger { color: var(--warn); border-color: #f3c4bf; background: #fff; }
+    button.danger:hover { background: var(--warn-soft); }
+    button.small { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #fff;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 20px 16px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .brand-tag {
+      display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; margin-bottom: 4px;
+    }
+    .title { margin: 0; font-size: 22px; }
+    .sub { font-size: 13px; color: var(--muted); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-title { margin: 0; font-size: 16px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; background: #f3ece4; color: var(--muted);
+    }
+    .badge.host { background: #fff3d6; color: #8a5a00; }
+    .badge.test { background: var(--ok-soft); color: var(--ok); }
+    .badge.done { background: var(--ok-soft); color: var(--ok); }
+    .goal-item {
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+      margin-bottom: 10px; background: #fffdfa;
+    }
+    .goal-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .goal-name { font-weight: 700; font-size: 15px; }
+    .bar-bg { height: 9px; background: #efe6dc; border-radius: 999px; overflow: hidden; margin: 8px 0 6px; }
+    .bar-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+    .bar-fill.full { background: var(--ok); }
+    .logs { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 12px; background: #f7f2ec; border: 1px solid var(--line);
+      border-radius: 999px; padding: 3px 9px; color: var(--muted);
+    }
+    .member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .member-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; }
+    .penalty { color: var(--warn); font-weight: 700; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 440px; background: var(--card); border-radius: 16px;
+      padding: 20px; border: 1px solid var(--line); max-height: 90vh; overflow-y: auto;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #231f20; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+    .gate { max-width: 420px; margin: 48px auto; }
   </style>
 </head>
 <body>
-  <div id="app"></div>
-  <div id="modal"></div>
-  <div id="toast" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="app" class="wrap"></div>
+
+  <div id="modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="modal-box" class="modal"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
 
   <script>
-    // 설정 및 상태
-    const ROOM_CODE = '2027';
-    const HOST_PIN = '0000';
-    const SAVE_KEY = 'checkin_v4';
-    const SESS_KEY = 'checkin_sess_v4';
+    const STORAGE_KEY = "weekly_routine_state_v1";
+    const SESSION_KEY = "weekly_routine_unlocked_v1";
+    const PENALTY_PER_GOAL = 1500;
 
-    const initState = () => ({
-      title: '위클리 루틴',
-      code: ROOM_CODE,
-      pin: HOST_PIN,
-      members: [
-        { id: 'm1', name: '방장님', host: true, vacation: false, confirmed: false, goals: [{ id: 'g1', title: '독서', unit: '회', target: 4, current: 2, progress: '2권 완료', logs: [] }], nextGoals: [] },
-        { id: 'm2', name: '민지', host: false, vacation: false, confirmed: false, goals: [{ id: 'g2', title: '강의 수강', unit: '강', target: 5, current: 3, progress: '3강 완료', logs: [] }], nextGoals: [] }
-      ]
+    function getWeekKey(offset = 0) {
+      const now = new Date();
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const day = d.getDay(); // 0=Sun, 1=Mon
+      const diffToMon = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diffToMon + offset * 7);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const dt = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${dt}`;
+    }
+
+    function dateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function defaultState() {
+      const wk = getWeekKey(0);
+      return {
+        roomName: "위클리 루틴",
+        joinCode: "2027",
+        hostPin: "0000",
+        vacationMode: false,
+        weekOffset: 0,
+        currentUser: "방장님",
+        members: [
+          { name: "방장님", isHost: true },
+          { name: "민지", isHost: false }
+        ],
+        goalsByWeek: {
+          [wk]: {
+            "방장님": [
+              { id: "g1", title: "아침 스트레칭", unit: "회", target: 5, logs: [{ date: dateStr(0), amount: 1, note: "개운함" }] },
+              { id: "g2", title: "영어 강의 수강", unit: "강", target: 5, logs: [{ date: dateStr(0), amount: 2, note: "1~2강" }] }
+            ],
+            "민지": [
+              { id: "g3", title: "독서 기록", unit: "분", target: 120, logs: [{ date: dateStr(0), amount: 40, note: "챕터 2" }] }
+            ]
+          }
+        }
+      };
+    }
+
+    let state = loadState();
+    let unlocked = sessionStorage.getItem(SESSION_KEY) === "1";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function getWeekGoals(weekKey, memberName) {
+      if (!state.goalsByWeek[weekKey]) state.goalsByWeek[weekKey] = {};
+      if (!state.goalsByWeek[weekKey][memberName]) state.goalsByWeek[weekKey][memberName] = [];
+      return state.goalsByWeek[weekKey][memberName];
+    }
+
+    function calcProgress(goal) {
+      const sum = (goal.logs || []).reduce((acc, l) => acc + Number(l.amount || 0), 0);
+      const pct = goal.target > 0 ? Math.min(100, Math.round((sum / goal.target) * 100)) : 0;
+      return { sum, pct, done: sum >= goal.target };
+    }
+
+    function playCelebration() {
+      showToast("🎉 목표 100% 달성! 빵빠레!");
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.11 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.11);
+          osc.stop(ctx.currentTime + idx * 0.11 + 0.26);
+        });
+      } catch {}
+    }
+
+    function openModal(html) {
+      const box = document.getElementById("modal-box");
+      box.innerHTML = html;
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("open");
+    }
+
+    document.getElementById("modal").addEventListener("click", (e) => {
+      if (e.target.id === "modal") closeModal();
     });
 
-    let room = initState();
-    let sess = { unlocked: false, me: 'm1', auth: false };
-    let ui = { filter: 'ALL', modal: null };
-
-    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const krw = (n) => `${Number(n || 0).toLocaleString('ko-KR')}원`;
-    const meObj = () => room.members.find((m) => m.id === sess.me) || null;
-    const pctGoal = (g) => Math.min(100, Math.round((Math.max(0, g.current || 0) / Math.max(1, g.target || 1)) * 100));
-    const pctMember = (m) => (m.goals || []).length ? Math.round(m.goals.reduce((a, g) => a + pctGoal(g), 0) / m.goals.length) : 0;
-
-    // 한국 기준 요일(0:일, 1:월, 2~6:화~토) — 일요일까지 확정, 월요일 수정 가능, 화요일부터 불가
-    const korDay = () => {
-      const w = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', weekday: 'short' }).format(new Date());
-      return { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[w] ?? new Date().getDay();
-    };
-    const autoConfirmed = (m) => Boolean(m?.goals?.length) && (Boolean(m.confirmed) || korDay() >= 2);
-    const canEditThisWeek = (m) => !autoConfirmed(m) && (korDay() === 0 || korDay() === 1);
-
-    // 벌칙(미달성 목표 1개당 1,500원, 방학 제외)
-    const unachievedList = (m) => (!m || m.vacation) ? [] : (m.goals || []).filter((g) => pctGoal(g) < 100);
-    const penaltyOf = (m) => unachievedList(m).length * 1500;
-
-    function load() {
-      try {
-        const r = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-        if (r?.members?.length) room = { ...initState(), ...r };
-      } catch {}
-      try {
-        const s = JSON.parse(sessionStorage.getItem(SESS_KEY) || 'null');
-        if (s) sess = { ...sess, ...s };
-      } catch {}
-      if (!room.members.some((m) => m.id === sess.me)) sess.me = room.members[0]?.id || null;
-    }
-
-    function save() {
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(room)); } catch {}
-      try { sessionStorage.setItem(SESS_KEY, JSON.stringify({ unlocked: sess.unlocked, me: sess.me, auth: sess.auth })); } catch {}
-      render();
-    }
-
-    function toast(msg, type = 'info') {
-      const root = document.getElementById('toast');
-      if (!root) return;
-      const cls = type === 'error' ? 'bg-red-700' : type === 'success' ? 'bg-emerald-800' : 'bg-[#1e1d1a]';
-      const el = document.createElement('div');
-      el.className = `${cls} text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-lg`;
-      el.textContent = msg;
-      root.appendChild(el);
-      setTimeout(() => el.remove(), 2500);
-    }
-
-    // 100% 달성 빵빠레
-    function bbangbbare(title) {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) {
-          const ctx = new Ctx();
-          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-            const o = ctx.createOscillator(), g = ctx.createGain();
-            o.type = 'triangle';
-            o.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.12);
-            g.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.12);
-            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.25);
-            o.connect(g); g.connect(ctx.destination);
-            o.start(ctx.currentTime + idx * 0.12); o.stop(ctx.currentTime + idx * 0.12 + 0.26);
-          });
-        }
-      } catch {}
-      const colors = ['#d96b27', '#1f8a5b', '#eab308', '#ec4899', '#3b82f6'];
-      for (let i = 0; i < 40; i++) {
-        const d = document.createElement('div');
-        d.className = 'confetti';
-        d.style.left = `${Math.random() * 100}vw`;
-        d.style.width = `${7 + Math.random() * 6}px`;
-        d.style.height = '8px';
-        d.style.background = colors[i % colors.length];
-        d.style.setProperty('--x', `${(Math.random() - 0.5) * 160}px`);
-        d.style.setProperty('--d', `${1.7 + Math.random() * 1.1}s`);
-        document.body.appendChild(d);
-        setTimeout(() => d.remove(), 3000);
-      }
-      toast(`🎉 "${title}" 100% 달성!`, 'success');
-    }
-
-    function dateLabel(choice) {
-      const dt = new Date();
-      if (choice === 'YESTERDAY') dt.setDate(dt.getDate() - 1);
-      else if (/^\d{4}-\d{2}-\d{2}$/.test(choice)) {
-        const [y, m, d] = choice.split('-').map(Number);
-        dt.setFullYear(y, m - 1, d);
-      }
-      return dt.toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric', weekday: 'short' });
-    }
-
-    const badge = (m) => m.host
-      ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">👑 방장</span>`
-      : `<span class="px-2 py-0.5 rounded-full text-[11px] bg-stone-100 text-stone-600">멤버</span>`;
-
     function render() {
-      const app = document.getElementById('app');
-      const me = meObj();
-      if (!sess.auth || !me) {
+      const app = document.getElementById("app");
+
+      if (!unlocked) {
         app.innerHTML = `
-          <div class="min-h-screen flex items-center justify-center p-4">
-            <div class="w-full max-w-md bg-white rounded-3xl border border-[#e5dfd3] p-6 space-y-5">
-              <div>
-                <span class="text-xs font-bold text-[#d96b27] bg-[#fff1e8] px-3 py-1 rounded-full">${esc(room.title)}</span>
-                <h1 class="text-xl font-extrabold mt-2">입장하기</h1>
-              </div>
-              ${!sess.unlocked ? `<input id="in-code" type="password" value="${esc(room.code)}" placeholder="참여 코드" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#e5dfd3] text-sm" />` : `<div class="text-xs font-bold text-emerald-700 bg-emerald-50 p-2.5 rounded-2xl">✓ 참여 코드 인증 완료</div>`}
-              <div class="space-y-2">
-                ${room.members.map((m) => `
-                  <button data-enter="${m.id}" class="w-full flex items-center justify-between p-3 rounded-2xl border border-[#e5dfd3] hover:border-[#d96b27] bg-[#faf8f4] text-left">
-                    <span class="font-bold text-sm">${esc(m.name)} <span class="text-xs font-normal text-[#6e6a61]">· ${pctMember(m)}%</span></span>
-                    ${badge(m)}
-                  </button>
-                `).join('')}
-              </div>
-              <div class="flex gap-2 pt-2 border-t border-[#e5dfd3]">
-                <input id="in-new-name" placeholder="새 멤버 닉네임" class="flex-1 px-3 py-2 rounded-2xl border border-[#e5dfd3] text-sm" />
-                <button id="btn-join" class="px-4 py-2 rounded-2xl bg-[#d96b27] text-white text-xs font-bold">참여</button>
-              </div>
+          <div class="card gate">
+            <span class="brand-tag">${esc(state.roomName)}</span>
+            <h1 class="title" style="margin-bottom:6px;">입장하기</h1>
+            <p class="sub" style="margin-bottom:14px;">참여 코드를 입력하거나 기존 멤버를 선택하세요.</p>
+            <div class="field">
+              <label>참여 코드</label>
+              <input id="gate-code" type="password" placeholder="참여 코드 입력 (기본: 2027)" />
             </div>
-          </div>`;
-        document.querySelectorAll('[data-enter]').forEach((b) => b.onclick = () => {
-          if (!sess.unlocked && (document.getElementById('in-code')?.value || '').trim() !== room.code) return toast('참여 코드 오류', 'error');
-          sess.unlocked = true; sess.me = b.dataset.enter; sess.auth = true; ui.modal = null; save();
-        });
-        document.getElementById('btn-join').onclick = () => {
-          if (!sess.unlocked && (document.getElementById('in-code')?.value || '').trim() !== room.code) return toast('참여 코드 오류', 'error');
-          const name = (document.getElementById('in-new-name')?.value || '').trim();
-          if (!name) return toast('닉네임을 입력하세요', 'error');
-          const nm = { id: `m-${Date.now()}`, name, host: false, vacation: false, confirmed: false, goals: [], nextGoals: [] };
-          room.members.push(nm); sess.unlocked = true; sess.me = nm.id; sess.auth = true; ui.modal = null; save();
+            <button id="btn-enter" class="primary" style="width:100%; margin-bottom:14px;">입장하기</button>
+            <div class="sub" style="margin-bottom:6px;">기존 멤버 바로 선택</div>
+            <div class="row">
+              ${state.members.map(m => `
+                <button class="small quick-member" data-name="${esc(m.name)}">
+                  ${m.isHost ? "👑 " : ""}${esc(m.name)}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        document.getElementById("btn-enter").onclick = () => {
+          const code = document.getElementById("gate-code").value.trim();
+          if (code !== state.joinCode) {
+            showToast("참여 코드가 맞지 않아요.");
+            return;
+          }
+          unlocked = true;
+          sessionStorage.setItem(SESSION_KEY, "1");
+          saveState();
+          render();
         };
-        renderModal();
+        app.querySelectorAll(".quick-member").forEach(btn => {
+          btn.onclick = () => {
+            state.currentUser = btn.dataset.name;
+            unlocked = true;
+            sessionStorage.setItem(SESSION_KEY, "1");
+            saveState();
+            render();
+          };
+        });
         return;
       }
 
-      const editable = canEditThisWeek(me);
-      const confirmed = autoConfirmed(me);
-      const unach = unachievedList(me);
-      const list = room.members.filter((m) => ui.filter === 'DONE' ? pctMember(m) >= 100 : ui.filter === 'IN_PROGRESS' ? pctMember(m) < 100 : true);
+      const wk = getWeekKey(state.weekOffset);
+      const myGoals = getWeekGoals(wk, state.currentUser);
+      const currentMemberObj = state.members.find(m => m.name === state.currentUser) || { name: state.currentUser, isHost: false };
 
       app.innerHTML = `
-        <div class="max-w-4xl mx-auto px-4 py-6 space-y-5">
-          <header class="bg-white rounded-3xl border border-[#e5dfd3] p-5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-lg font-extrabold">${esc(me.name)}</h1>
-              ${badge(me)}
-              ${me.vacation ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">방학 중</span>` : ''}
-              ${confirmed ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${me.confirmed ? '목표 확정됨' : '자동 확정됨'}</span>` : ''}
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button id="btn-vac" class="px-3 py-2 rounded-2xl text-xs font-bold ${me.vacation ? 'bg-sky-600 text-white' : 'bg-sky-50 text-sky-800 border border-sky-200'}">${me.vacation ? '방학 복귀' : '방학'}</button>
-              <button id="btn-add-goal" class="px-3.5 py-2 rounded-2xl bg-[#d96b27] text-white text-xs font-bold">+ 목표 추가</button>
-              <button id="btn-host" class="px-3 py-2 rounded-2xl bg-[#f2eee6] text-xs font-bold">방장 관리</button>
-              <button id="btn-switch" class="px-3 py-2 rounded-2xl border border-[#e5dfd3] text-xs font-bold text-[#6e6a61]">전환</button>
-            </div>
-          </header>
-
-          <div class="bg-white rounded-3xl border border-[#e5dfd3] p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="font-bold text-[#d96b27]">미달성 벌칙(1,500원/목표 · 카톡 선물): ${me.vacation ? '방학 면제' : `${unach.length}개 · ${krw(penaltyOf(me))}`}</span>
-            <span class="text-[#6e6a61]">일요일 확정 · 월요일 수정 가능 · 화요일~ 불가(미확정 시 자동 확정)</span>
+        <div class="topbar">
+          <div>
+            <span class="brand-tag">${esc(state.roomName)}</span>
+            <h1 class="title">
+              ${currentMemberObj.isHost ? "👑 " : ""}${esc(state.currentUser)}
+              <span class="badge">${currentMemberObj.isHost ? "방장" : "멤버"}</span>
+              <span class="badge test">목표 잠금 해제(시험모드)</span>
+              ${state.vacationMode ? `<span class="badge">🌴 방학 모드</span>` : ""}
+            </h1>
+            <div class="sub">주차 기준: <strong>${esc(wk)}</strong> (주 offset: ${state.weekOffset >= 0 ? "+" + state.weekOffset : state.weekOffset})</div>
           </div>
+          <div class="row">
+            <button id="btn-prev-week" class="small">◀ 이전 주</button>
+            <button id="btn-this-week" class="small">이번 주</button>
+            <button id="btn-next-week" class="small">다음 주 ▶</button>
+            <button id="btn-switch-user" class="small">멤버 전환</button>
+            <button id="btn-host" class="small">방장 관리</button>
+          </div>
+        </div>
 
-          <section class="bg-white rounded-3xl border border-[#e5dfd3] p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <h2 class="text-base font-extrabold">이번 주 목표</h2>
-              ${!confirmed ? `<button id="btn-confirm" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">이번 주 목표 확정</button>` : ''}
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">내 목표 (${myGoals.length}개)</h2>
+            <div class="row">
+              <button id="btn-copy-next" class="small">다음 주에 그대로 복사</button>
+              <button id="btn-add-goal" class="primary small">+ 목표 추가</button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${(me.goals || []).map((g) => {
-                const p = pctGoal(g);
-                return `
-                  <div class="p-4 rounded-2xl border border-[#e5dfd3] bg-[#faf8f4] space-y-2.5">
-                    <div class="flex justify-between items-start">
-                      <div>
-                        <div class="font-extrabold text-sm">${esc(g.title)}</div>
-                        <div class="text-xs text-[#6e6a61]">${g.current}/${g.target}${g.unit} (${p}%)${g.progress ? ` · ${esc(g.progress)}` : ''}</div>
-                      </div>
-                      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white border border-[#e5dfd3]">${p}%</span>
-                    </div>
-                    <div class="h-2 rounded-full bg-[#e6dfd3] overflow-hidden"><div class="h-full ${p >= 100 ? 'bg-emerald-600' : 'bg-[#d96b27]'}" style="width:${p}%"></div></div>
-                    <div class="flex items-center justify-between gap-2 pt-1">
-                      <div class="flex gap-2.5 text-xs font-bold">
-                        <button data-logs="${g.id}" class="text-[#6e6a61]">기록(${(g.logs || []).length})</button>
-                        <button data-edit="${g.id}" class="${editable ? 'text-[#1e1d1a]' : 'text-stone-400'}">${editable ? '수정' : '수정불가'}</button>
-                        <button data-copy="${g.id}" class="text-amber-700">다음주복사</button>
-                      </div>
-                      <button data-checkin="${g.id}" class="px-3 py-1.5 rounded-xl bg-[#d96b27] text-white text-xs font-bold">인증</button>
-                    </div>
-                  </div>`;
-              }).join('')}
-            </div>
-          </section>
-
-          <section class="bg-white rounded-3xl border border-[#e5dfd3] p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base font-extrabold">다음 주 목표</h2>
-                <p class="text-[11px] text-[#6e6a61]">요일 제한 없이 언제든 자유 수정 가능</p>
-              </div>
-              <button id="btn-add-next" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">+ 다음주 추가</button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              ${(me.nextGoals || []).map((ng) => `
-                <div class="p-3 rounded-2xl border border-[#e5dfd3] bg-[#faf8f4] flex items-center justify-between">
-                  <div><div class="text-sm font-bold">${esc(ng.title)}</div><div class="text-xs text-[#6e6a61]">${ng.target}${ng.unit}</div></div>
-                  <button data-edit-next="${ng.id}" class="px-3 py-1 rounded-xl bg-white border border-[#e5dfd3] text-xs font-bold">수정</button>
-                </div>
-              `).join('') || `<p class="text-xs text-[#6e6a61]">다음 주 목표가 없습니다.</p>`}
-            </div>
-          </section>
-
-          <section class="bg-white rounded-3xl border border-[#e5dfd3] p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="text-base font-extrabold">멤버 현황</h2>
-              <div class="flex gap-1">
-                ${[['ALL', '전체'], ['IN_PROGRESS', '진행중'], ['DONE', '달성']].map(([k, lbl]) => `
-                  <button data-f="${k}" class="px-2.5 py-1 rounded-xl text-xs font-bold ${ui.filter === k ? 'bg-[#1e1d1a] text-white' : 'bg-[#f2eee6]'}">${lbl}</button>
-                `).join('')}
-              </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${list.map((m) => `
-                <div class="p-3.5 rounded-2xl border border-[#e5dfd3] flex items-center justify-between gap-2">
+          </div>
+          ${myGoals.length === 0 ? `<p class="sub">아직 등록된 목표가 없어요. '+ 목표 추가'로 시험해 보세요!</p>` : ""}
+          ${myGoals.map((g, idx) => {
+            const p = calcProgress(g);
+            return `
+              <div class="goal-item">
+                <div class="goal-top">
                   <div>
-                    <div class="flex items-center gap-1.5 font-bold text-sm">${esc(m.name)} ${badge(m)} ${m.vacation ? '<span class="text-xs text-sky-700">(방학)</span>' : ''}</div>
-                    <div class="text-xs text-[#6e6a61]">달성률 ${pctMember(m)}% · ${m.vacation ? '면제' : `미달성 ${unachievedList(m).length}개 (${krw(penaltyOf(m))})`}</div>
+                    <span class="goal-name">${esc(g.title)}</span>
+                    <span class="badge">${p.sum} / ${g.target}${esc(g.unit)} (${p.pct}%)</span>
+                    ${p.done ? `<span class="badge done">달성!</span>` : ""}
                   </div>
-                  <button data-sw="${m.id}" class="px-3 py-1.5 rounded-xl bg-[#f2eee6] text-xs font-bold">보기</button>
+                  <div class="row">
+                    <button class="primary small btn-checkin" data-idx="${idx}">인증하기</button>
+                    <button class="small btn-edit-goal" data-idx="${idx}">수정</button>
+                    <button class="danger small btn-del-goal" data-idx="${idx}">삭제</button>
+                  </div>
                 </div>
-              `).join('')}
-            </div>
-          </section>
-        </div>`;
+                <div class="bar-bg"><div class="bar-fill ${p.done ? "full" : ""}" style="width:${p.pct}%"></div></div>
+                <div class="logs">
+                  ${(g.logs || []).map(l => `<span class="chip">${esc(l.date)} · +${l.amount}${esc(g.unit)}${l.note ? ` (${esc(l.note)})` : ""}</span>`).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
 
-      document.getElementById('btn-vac').onclick = () => { me.vacation = !me.vacation; save(); toast(me.vacation ? '방학 모드 ON' : '방학 모드 OFF'); };
-      document.getElementById('btn-add-goal').onclick = () => {
-        if (confirmed) return toast('이미 확정된 이번 주 목표입니다. 다음 주 목표에 추가하세요.', 'error');
-        ui.modal = { type: 'ADD', next: false }; renderModal();
-      };
-      document.getElementById('btn-add-next').onclick = () => { ui.modal = { type: 'ADD', next: true }; renderModal(); };
-      const confirmBtn = document.getElementById('btn-confirm');
-      if (confirmBtn) {
-        confirmBtn.onclick = () => {
-          if (!me.goals?.length) return toast('목표를 먼저 추가하세요.', 'error');
-          me.confirmed = true; save(); toast('이번 주 목표가 확정되었습니다!', 'success');
-        };
-      }
-      document.getElementById('btn-host').onclick = () => { ui.modal = { type: 'HOST' }; renderModal(); };
-      document.getElementById('btn-switch').onclick = () => { sess.auth = false; ui.modal = null; render(); };
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">전체 멤버 현황 & 예상 벌칙</h2>
+            <span class="sub">미달성 목표 1개당 ${PENALTY_PER_GOAL.toLocaleString()}원</span>
+          </div>
+          <div class="member-grid">
+            ${state.members.map(m => {
+              const mGoals = getWeekGoals(wk, m.name);
+              const total = mGoals.length;
+              const doneCnt = mGoals.filter(g => calcProgress(g).done).length;
+              const undoneCnt = Math.max(0, total - doneCnt);
+              const penalty = state.vacationMode ? 0 : undoneCnt * PENALTY_PER_GOAL;
+              return `
+                <div class="member-box">
+                  <div style="font-weight:700; margin-bottom:4px;">${m.isHost ? "👑 " : ""}${esc(m.name)}</div>
+                  <div class="sub">달성: ${doneCnt} / ${total}개</div>
+                  <div class="sub" style="margin-top:4px;">
+                    예상 벌칙: <span class="${penalty > 0 ? "penalty" : ""}">${penalty.toLocaleString()}원</span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
 
-      document.querySelectorAll('[data-checkin]').forEach((b) => b.onclick = () => { ui.modal = { type: 'CHECKIN', gid: b.dataset.checkin }; renderModal(); });
-      document.querySelectorAll('[data-logs]').forEach((b) => b.onclick = () => { ui.modal = { type: 'LOGS', gid: b.dataset.logs }; renderModal(); });
-      document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { ui.modal = { type: 'COPY', gid: b.dataset.copy }; renderModal(); });
-      document.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => {
-        if (!editable) return toast('확정되었거나 화요일 이후는 수정 불가합니다.', 'error');
-        ui.modal = { type: 'EDIT', gid: b.dataset.edit, next: false }; renderModal();
+      document.getElementById("btn-prev-week").onclick = () => { state.weekOffset -= 1; saveState(); render(); };
+      document.getElementById("btn-this-week").onclick = () => { state.weekOffset = 0; saveState(); render(); };
+      document.getElementById("btn-next-week").onclick = () => { state.weekOffset += 1; saveState(); render(); };
+      document.getElementById("btn-switch-user").onclick = openSwitchUserModal;
+      document.getElementById("btn-host").onclick = openHostPinModal;
+      document.getElementById("btn-add-goal").onclick = () => openGoalFormModal(null);
+      document.getElementById("btn-copy-next").onclick = copyToNextWeek;
+
+      app.querySelectorAll(".btn-checkin").forEach(btn => {
+        btn.onclick = () => openCheckinModal(Number(btn.dataset.idx));
       });
-      document.querySelectorAll('[data-edit-next]').forEach((b) => b.onclick = () => { ui.modal = { type: 'EDIT', gid: b.dataset.editNext, next: true }; renderModal(); });
-      document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { ui.filter = b.dataset.f; render(); });
-      document.querySelectorAll('[data-sw]').forEach((b) => b.onclick = () => { sess.me = b.dataset.sw; sess.auth = true; save(); });
-      renderModal();
+      app.querySelectorAll(".btn-edit-goal").forEach(btn => {
+        btn.onclick = () => openGoalFormModal(Number(btn.dataset.idx));
+      });
+      app.querySelectorAll(".btn-del-goal").forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.idx);
+          myGoals.splice(i, 1);
+          saveState();
+          render();
+          showToast("목표를 삭제했어요.");
+        };
+      });
     }
 
-    function renderModal() {
-      const root = document.getElementById('modal');
-      const me = meObj();
-      const m = ui.modal;
-      if (!m || !me) return (root.innerHTML = '');
+    function openSwitchUserModal() {
+      openModal(`
+        <h3 style="margin-top:0;">멤버 전환 / 추가</h3>
+        <div class="row" style="margin-bottom:14px;">
+          ${state.members.map(m => `
+            <button class="small pick-m" data-name="${esc(m.name)}">${m.isHost ? "👑 " : ""}${esc(m.name)}</button>
+          `).join("")}
+        </div>
+        <div class="field">
+          <label>새 멤버 이름</label>
+          <input id="new-member-name" placeholder="예: 서연" />
+        </div>
+        <div class="row" style="justify-content:flex-end;">
+          <button id="m-cancel" class="small">닫기</button>
+          <button id="m-add" class="primary small">추가 및 전환</button>
+        </div>
+      `);
+      document.getElementById("m-cancel").onclick = closeModal;
+      document.querySelectorAll(".pick-m").forEach(b => {
+        b.onclick = () => {
+          state.currentUser = b.dataset.name;
+          saveState();
+          closeModal();
+          render();
+        };
+      });
+      document.getElementById("m-add").onclick = () => {
+        const name = document.getElementById("new-member-name").value.trim();
+        if (!name) return showToast("이름을 입력해 주세요.");
+        if (!state.members.some(m => m.name === name)) {
+          state.members.push({ name, isHost: false });
+        }
+        state.currentUser = name;
+        saveState();
+        closeModal();
+        render();
+      };
+    }
 
-      const close = () => { ui.modal = null; renderModal(); };
+    function openGoalFormModal(editIndex) {
+      const wk = getWeekKey(state.weekOffset);
+      const list = getWeekGoals(wk, state.currentUser);
+      const existing = editIndex !== null ? list[editIndex] : null;
 
-      if (m.type === 'ADD' || m.type === 'EDIT' || m.type === 'COPY') {
-        const arr = m.next ? (me.nextGoals || []) : (me.goals || []);
-        const src = (m.type === 'EDIT' ? arr : (me.goals || [])).find((x) => x.id === m.gid);
-        const titleVal = src?.title || '';
-        const unitVal = src?.unit || '회';
-        const targetVal = src?.target || 3;
-        root.innerHTML = `
-          <div class="backdrop" id="bd"><div class="bg-white rounded-3xl border border-[#e5dfd3] w-full max-w-md p-5 space-y-3">
-            <h3 class="font-extrabold text-base">${m.type === 'COPY' ? '다음 주 목표로 복사' : m.type === 'EDIT' ? '목표 수정' : m.next ? '다음 주 목표 추가' : '이번 주 목표 추가'}</h3>
-            <input id="m-t" value="${esc(titleVal)}" placeholder="목표 이름" class="w-full px-3 py-2 rounded-2xl border border-[#e5dfd3] text-sm" />
-            <div class="grid grid-cols-2 gap-2">
-              <select id="m-u" class="px-3 py-2 rounded-2xl border border-[#e5dfd3] text-sm bg-white">
-                ${['회', '강', '분'].map((u) => `<option value="${u}" ${unitVal === u ? 'selected' : ''}>${u}</option>`).join('')}
-              </select>
-              <input id="m-n" type="number" min="1" value="${targetVal}" class="px-3 py-2 rounded-2xl border border-[#e5dfd3] text-sm" />
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-              <button id="m-cancel" class="px-4 py-2 rounded-2xl bg-[#f2eee6] text-xs font-bold">취소</button>
-              <button id="m-ok" class="px-4 py-2 rounded-2xl bg-[#d96b27] text-white text-xs font-bold">저장</button>
-            </div>
-          </div></div>`;
-        document.getElementById('m-ok').onclick = () => {
-          const t = (document.getElementById('m-t').value || '').trim();
-          const u = document.getElementById('m-u').value;
-          const n = Math.max(1, parseInt(document.getElementById('m-n').value, 10) || 1);
-          if (!t) return toast('목표 이름을 입력하세요.', 'error');
-          if (m.type === 'EDIT' && src) { src.title = t; src.unit = u; src.target = n; }
-          else {
-            me.nextGoals = me.nextGoals || [];
-            me.goals = me.goals || [];
-            const item = { id: `g-${Date.now()}`, title: t, unit: u, target: n, current: 0, progress: '', logs: [] };
-            if (m.next || m.type === 'COPY') me.nextGoals.push(item);
-            else me.goals.push(item);
+      openModal(`
+        <h3 style="margin-top:0;">${existing ? "목표 수정" : "목표 추가"}</h3>
+        <div class="field">
+          <label>목표 이름</label>
+          <input id="g-title" value="${existing ? esc(existing.title) : ""}" placeholder="예: 알고리즘 문제 풀기" />
+        </div>
+        <div class="field">
+          <label>단위</label>
+          <select id="g-unit">
+            <option value="회" ${existing?.unit === "회" ? "selected" : ""}>회 (1회씩 인증)</option>
+            <option value="강" ${existing?.unit === "강" ? "selected" : ""}>강 (여러 강 입력 가능)</option>
+            <option value="분" ${existing?.unit === "분" ? "selected" : ""}>분 (시간 입력 가능)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>주간 목표 수치</label>
+          <input id="g-target" type="number" min="1" value="${existing ? existing.target : 3}" />
+        </div>
+        <div class="row" style="justify-content:flex-end;">
+          <button id="g-cancel" class="small">취소</button>
+          <button id="g-save" class="primary small">저장</button>
+        </div>
+      `);
+      document.getElementById("g-cancel").onclick = closeModal;
+      document.getElementById("g-save").onclick = () => {
+        const title = document.getElementById("g-title").value.trim();
+        const unit = document.getElementById("g-unit").value;
+        const target = Math.max(1, Number(document.getElementById("g-target").value || 1));
+        if (!title) return showToast("목표 이름을 입력해 주세요.");
+
+        if (existing) {
+          existing.title = title;
+          existing.unit = unit;
+          existing.target = target;
+        } else {
+          list.push({ id: "g_" + Date.now(), title, unit, target, logs: [] });
+        }
+        saveState();
+        closeModal();
+        render();
+        showToast(existing ? "목표를 수정했어요." : "새 목표를 추가했어요.");
+      };
+    }
+
+    function openCheckinModal(goalIdx) {
+      const wk = getWeekKey(state.weekOffset);
+      const goal = getWeekGoals(wk, state.currentUser)[goalIdx];
+      const isCountUnit = goal.unit === "회";
+
+      openModal(`
+        <h3 style="margin-top:0;">${esc(goal.title)} 인증</h3>
+        <div class="field">
+          <label>인증 날짜</label>
+          <select id="c-day">
+            <option value="0">오늘 (${dateStr(0)})</option>
+            <option value="-1">어제 (${dateStr(-1)})</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>인증량 (${esc(goal.unit)})</label>
+          ${isCountUnit
+            ? `<input id="c-amt" type="number" value="1" disabled />
+               <div class="sub" style="margin-top:4px;">'회' 목표는 한 번에 1회씩만 인증됩니다.</div>`
+            : `<input id="c-amt" type="number" min="1" value="1" />`
           }
-          ui.modal = null; save();
-        };
-      } else if (m.type === 'CHECKIN') {
-        const g = (me.goals || []).find((x) => x.id === m.gid);
-        if (!g) return close();
-        const isCount = g.unit === '회';
-        let dChoice = 'TODAY';
-        root.innerHTML = `
-          <div class="backdrop" id="bd"><div class="bg-white rounded-3xl border border-[#e5dfd3] w-full max-w-md p-5 space-y-3">
-            <h3 class="font-extrabold text-base">${esc(g.title)} 인증</h3>
-            ${isCount
-              ? `<div class="p-3 rounded-2xl bg-[#fff1e8] text-[#d96b27] text-xs font-bold">횟수('회')는 한 번에 여러 회 인증 불가 · 이번 인증은 +1회만 기록됩니다.</div>`
-              : `<input id="c-amt" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-2xl border border-[#e5dfd3] text-sm" />`}
-            <div class="grid grid-cols-3 gap-2">
-              <button data-dp="TODAY" class="dp py-2 rounded-2xl border border-[#d96b27] bg-[#fff1e8] text-[#d96b27] text-xs font-bold">오늘</button>
-              <button data-dp="YESTERDAY" class="dp py-2 rounded-2xl border border-[#e5dfd3] bg-[#faf8f4] text-xs font-bold">어제(소급)</button>
-              <input id="c-date" type="date" class="px-2 py-1.5 rounded-2xl border border-[#e5dfd3] text-xs" />
-            </div>
-            <input id="c-prog" value="${esc(g.progress || '')}" placeholder="진도 (예: 10강, 11~13강)" class="w-full px-3 py-2 rounded-2xl border border-[#e5dfd3] text-sm" />
-            <div class="flex justify-end gap-2 pt-2">
-              <button id="m-cancel" class="px-4 py-2 rounded-2xl bg-[#f2eee6] text-xs font-bold">취소</button>
-              <button id="m-ok" class="px-4 py-2 rounded-2xl bg-[#d96b27] text-white text-xs font-bold">인증 완료</button>
-            </div>
-          </div></div>`;
-        document.querySelectorAll('.dp').forEach((b) => b.onclick = () => {
-          dChoice = b.dataset.dp;
-          document.getElementById('c-date').value = '';
-          document.querySelectorAll('.dp').forEach((x) => x.className = `dp py-2 rounded-2xl border text-xs font-bold ${x === b ? 'border-[#d96b27] bg-[#fff1e8] text-[#d96b27]' : 'border-[#e5dfd3] bg-[#faf8f4]'}`);
-        });
-        document.getElementById('c-date').onchange = (e) => { if (e.target.value) dChoice = e.target.value; };
-        document.getElementById('m-ok').onclick = () => {
-          const prev = pctGoal(g);
-          const add = isCount ? 1 : Math.max(1, parseInt(document.getElementById('c-amt')?.value, 10) || 1);
-          const prog = (document.getElementById('c-prog')?.value || '').trim();
-          g.current = (g.current || 0) + add;
-          if (prog) g.progress = prog;
-          g.logs = g.logs || [];
-          g.logs.unshift({ date: dateLabel(dChoice), add, unit: g.unit, prog });
-          const next = pctGoal(g);
-          ui.modal = null; save();
-          if (prev < 100 && next >= 100) bbangbbare(g.title);
-          else toast(`+${add}${g.unit} 인증 완료`, 'success');
-        };
-      } else if (m.type === 'LOGS') {
-        const g = (me.goals || []).find((x) => x.id === m.gid);
-        root.innerHTML = `
-          <div class="backdrop" id="bd"><div class="bg-white rounded-3xl border border-[#e5dfd3] w-full max-w-md p-5 space-y-3 max-h-[80vh] overflow-y-auto">
-            <div class="flex justify-between"><h3 class="font-extrabold text-base">${esc(g?.title || '')} 기록</h3><button id="m-cancel" class="text-xs font-bold text-[#6e6a61]">닫기</button></div>
-            ${(g?.logs || []).map((l) => `<div class="p-2.5 rounded-2xl bg-[#faf8f4] border border-[#e5dfd3] text-xs flex justify-between"><span>${esc(l.date)} · +${l.add}${esc(l.unit)}</span><span class="font-bold text-[#d96b27]">${esc(l.prog)}</span></div>`).join('') || `<p class="text-xs text-[#6e6a61]">기록이 없습니다.</p>`}
-          </div></div>`;
-      } else if (m.type === 'HOST') {
-        const unachM = room.members.filter((x) => unachievedList(x).length > 0);
-        const totalP = unachM.reduce((s, x) => s + penaltyOf(x), 0);
-        root.innerHTML = `
-          <div class="backdrop" id="bd"><div class="bg-white rounded-3xl border border-[#e5dfd3] w-full max-w-lg p-5 space-y-4 max-h-[85vh] overflow-y-auto">
-            <div class="flex justify-between"><h3 class="font-extrabold text-base">방장 관리</h3><button id="m-cancel" class="text-xs font-bold text-[#6e6a61]">닫기</button></div>
-            <input id="h-pin" type="password" value="${esc(room.pin)}" placeholder="방장 핀번호" class="w-full px-3 py-2 rounded-2xl border border-[#e5dfd3] text-sm" />
-            <div class="p-3.5 rounded-2xl bg-[#fff8f3] border border-[#f5cfb8] space-y-2">
-              <div class="flex justify-between text-xs font-extrabold"><span>미달성자 (1,500원/목표)</span><span class="text-[#d96b27]">총 ${krw(totalP)}</span></div>
-              ${unachM.map((x) => `<div class="text-xs bg-white p-2 rounded-xl border border-[#e5dfd3] flex justify-between"><span><b>${esc(x.name)}</b> · ${unachievedList(x).map((g) => esc(g.title)).join(', ')}</span><b class="text-[#d96b27]">${krw(penaltyOf(x))}</b></div>`).join('') || `<p class="text-xs text-[#6e6a61]">미달성 멤버 없음</p>`}
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button id="h-claim" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">내 방장 지정</button>
-              <input id="h-code" value="${esc(room.code)}" class="px-3 py-1.5 rounded-xl border border-[#e5dfd3] text-xs w-28" />
-              <button id="h-save-code" class="px-3 py-2 rounded-xl bg-[#1e1d1a] text-white text-xs font-bold">코드 저장</button>
-            </div>
-            <div class="space-y-1.5">
-              <div class="text-xs font-bold">멤버 삭제</div>
-              ${room.members.filter((x) => x.id !== me.id).map((x) => `<div class="flex justify-between items-center p-2 rounded-xl border border-[#e5dfd3] text-xs"><span>${esc(x.name)}</span><button data-del="${x.id}" class="text-red-700 font-bold">삭제</button></div>`).join('')}
-            </div>
-          </div></div>`;
-        const pinOk = () => (document.getElementById('h-pin')?.value || '').trim() === room.pin || (toast('핀번호 불일치', 'error'), false);
-        document.getElementById('h-claim').onclick = () => { if (!pinOk()) return; room.members.forEach((x) => x.host = x.id === me.id); ui.modal = null; save(); toast('방장 지정 완료', 'success'); };
-        document.getElementById('h-save-code').onclick = () => { if (!pinOk()) return; const nc = (document.getElementById('h-code')?.value || '').trim(); if (!nc) return; room.code = nc; ui.modal = null; save(); toast('코드 저장 완료', 'success'); };
-        document.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { if (!pinOk()) return; room.members = room.members.filter((x) => x.id !== b.dataset.del); save(); });
-      }
+        </div>
+        <div class="field">
+          <label>진도 / 메모 (선택)</label>
+          <input id="c-note" placeholder="예: 3~4강, Day 12, 완료" />
+        </div>
+        <div class="row" style="justify-content:flex-end;">
+          <button id="c-cancel" class="small">취소</button>
+          <button id="c-submit" class="primary small">인증 완료</button>
+        </div>
+      `);
+      document.getElementById("c-cancel").onclick = closeModal;
+      document.getElementById("c-submit").onclick = () => {
+        const dayOff = Number(document.getElementById("c-day").value);
+        const amount = isCountUnit ? 1 : Math.max(1, Number(document.getElementById("c-amt").value || 1));
+        const note = document.getElementById("c-note").value.trim();
 
-      document.getElementById('m-cancel')?.addEventListener('click', close);
-      document.getElementById('bd')?.addEventListener('click', (e) => { if (e.target.id === 'bd') close(); });
+        const beforeDone = calcProgress(goal).done;
+        goal.logs.push({ date: dateStr(dayOff), amount, note });
+        const afterDone = calcProgress(goal).done;
+
+        saveState();
+        closeModal();
+        render();
+        if (!beforeDone && afterDone) {
+          playCelebration();
+        } else {
+          showToast("인증이 기록되었어요!");
+        }
+      };
     }
 
-    load();
+    function copyToNextWeek() {
+      const curWk = getWeekKey(state.weekOffset);
+      const nextWk = getWeekKey(state.weekOffset + 1);
+      const curGoals = getWeekGoals(curWk, state.currentUser);
+      if (curGoals.length === 0) return showToast("복사할 현재 주차 목표가 없어요.");
+
+      const nextGoals = getWeekGoals(nextWk, state.currentUser);
+      curGoals.forEach(g => {
+        nextGoals.push({
+          id: "g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title: g.title,
+          unit: g.unit,
+          target: g.target,
+          logs: []
+        });
+      });
+      saveState();
+      showToast("다음 주 목표로 복사했어요! (다음 주 ▶ 에서 수치 조정 가능)");
+    }
+
+    function openHostPinModal() {
+      openModal(`
+        <h3 style="margin-top:0;">방장 관리</h3>
+        <div class="field">
+          <label>방장 핀번호 (기본: 0000)</label>
+          <input id="h-pin" type="password" placeholder="핀번호 입력" />
+        </div>
+        <div class="row" style="justify-content:flex-end;">
+          <button id="h-cancel" class="small">닫기</button>
+          <button id="h-ok" class="primary small">확인</button>
+        </div>
+      `);
+      document.getElementById("h-cancel").onclick = closeModal;
+      document.getElementById("h-ok").onclick = () => {
+        if (document.getElementById("h-pin").value !== state.hostPin) {
+          return showToast("핀번호가 맞지 않아요.");
+        }
+        closeModal();
+        openHostPanel();
+      };
+    }
+
+    function openHostPanel() {
+      openModal(`
+        <h3 style="margin-top:0;">방장 설정</h3>
+        <div class="field">
+          <label>모임 이름</label>
+          <input id="hp-room" value="${esc(state.roomName)}" />
+        </div>
+        <div class="field">
+          <label>참여 코드</label>
+          <input id="hp-code" value="${esc(state.joinCode)}" />
+        </div>
+        <div class="field">
+          <label>
+            <input id="hp-vac" type="checkbox" style="width:auto; margin-right:6px;" ${state.vacationMode ? "checked" : ""} />
+            방학 모드 (벌칙 0원 처리)
+          </label>
+        </div>
+        <div class="field">
+          <label>멤버 삭제</label>
+          <div class="row">
+            ${state.members.map(m => `
+              <button class="small danger del-mem" data-name="${esc(m.name)}">${esc(m.name)} 삭제</button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="row" style="justify-content:flex-end;">
+          <button id="hp-close" class="small">닫기</button>
+          <button id="hp-save" class="primary small">저장</button>
+        </div>
+      `);
+      document.getElementById("hp-close").onclick = closeModal;
+      document.querySelectorAll(".del-mem").forEach(btn => {
+        btn.onclick = () => {
+          const target = btn.dataset.name;
+          if (state.members.length <= 1) return showToast("최소 1명은 남아 있어야 해요.");
+          state.members = state.members.filter(m => m.name !== target);
+          if (state.currentUser === target) state.currentUser = state.members[0].name;
+          saveState();
+          openHostPanel();
+        };
+      });
+      document.getElementById("hp-save").onclick = () => {
+        state.roomName = document.getElementById("hp-room").value.trim() || "위클리 루틴";
+        state.joinCode = document.getElementById("hp-code").value.trim() || "2027";
+        state.vacationMode = document.getElementById("hp-vac").checked;
+        saveState();
+        closeModal();
+        render();
+        showToast("방장 설정을 저장했어요.");
+      };
+    }
+
     render();
   </script>
 </body>
